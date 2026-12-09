@@ -18,11 +18,11 @@ MacroMark captures dictated or typed notes on Apple Watch and iPhone and appends
 - **Verbal Macros**: Speak trigger words to format your text. Say "Heading One" to output `# `, or "Task" to output `- [ ] `. The 24 built-in macros cover headings, bold/italic/strikethrough, code, quotes, lists, tasks and rules. Custom macros can use `{date}`, `{time}`, `{location}`, `{clipboard}`, `{uuid}`, `{newline}`, `{tab}` and `{backspace}`.
 - **Daily Note Formatting**: Configure timestamp style, separators, and an optional append heading for exported Markdown.
 - **PKM Friendly**: Saves directly to a dedicated iCloud Documents folder (or a folder you choose, with flat, monthly or year/month subfolders), making it instantly accessible to Obsidian, Logseq, and other Markdown-based tools.
-- **Direct Send (v1.1)**: Optional phone-free delivery of watch text to GitHub, an HTTPS webhook, or both. Audio stays on the phone transcription route. The app remains free. Details: [docs/DIRECT_SEND.md](https://github.com/dfakkeldy/MacroMark/blob/nightly/docs/DIRECT_SEND.md).
+- **Direct Send (v1.1)**: Optional phone-free delivery of watch text to GitHub, an HTTPS webhook, or both. Audio stays on the phone transcription route. The app remains free. Details: [docs/DIRECT_SEND.md](docs/DIRECT_SEND.md).
 
 ## Release status and v1.0 history
 
-MacroMark v1.0 is the trust-and-capture release: Apple Watch quick capture for Markdown daily notes, with visible sync/export state, setup proof, daily-note review by date, App Intents, safer transcription waits, and privacy pages and store metadata. Direct Send is v1.1 work on `nightly` ([#125](https://github.com/dfakkeldy/MacroMark/pull/125)); it is not in the 1.0 App Store release.
+MacroMark v1.0 is the trust-and-capture release: Apple Watch quick capture for Markdown daily notes, with visible sync/export state, setup proof, daily-note review by date, App Intents, safer transcription waits, and privacy pages and store metadata. Direct Send is v1.1 work ([#125](https://github.com/dfakkeldy/MacroMark/pull/125)), promoted to `weekly` ([#155](https://github.com/dfakkeldy/MacroMark/pull/155)) and `main` ([#156](https://github.com/dfakkeldy/MacroMark/pull/156)); it is not in the 1.0 App Store release.
 
 The full roadmap is in [docs/V1_ROADMAP.md](docs/V1_ROADMAP.md). It turns the competitor-review research in [docs/competitive-analysis.md](docs/competitive-analysis.md) into eight v1.0 milestones:
 
@@ -38,9 +38,12 @@ The full roadmap is in [docs/V1_ROADMAP.md](docs/V1_ROADMAP.md). It turns the co
 Status: MacroMark 1.0 is available free on the
 [App Store](https://apps.apple.com/ca/app/macromark/id6785081218) for iPhone and
 Apple Watch. Custom macros, default-macro editing and folder customization are
-included, with no in-app purchases. Version 1.1 work is on `nightly`: Direct Send
+included, with no in-app purchases. Version 1.1 — Direct Send
 ([#125](https://github.com/dfakkeldy/MacroMark/pull/125)) and watch audio retry
-([#145](https://github.com/dfakkeldy/MacroMark/pull/145)). Release evidence is in
+([#145](https://github.com/dfakkeldy/MacroMark/pull/145)) — is promoted to
+`weekly` ([#155](https://github.com/dfakkeldy/MacroMark/pull/155)) and `main`
+([#156](https://github.com/dfakkeldy/MacroMark/pull/156)), awaiting App Store
+submission. Release evidence is in
 [readiness](docs/APP_STORE_READINESS.md).
 
 ## Installation
@@ -64,7 +67,7 @@ included, with no in-app purchases. Version 1.1 work is on `nightly`: Direct Sen
 2. **Wrist-Down Save**: When you lower your wrist, the watchOS `scenePhase` changes. The watch stops recording and saves the audio and the origin timestamp to its durable queue.
 3. **Sync (default)**: `WatchConnectivity` sends the queued text or audio to your iPhone (even in the background). The watch keeps the note until the phone ACKs durable processing and export safety. In 1.1, an audio transfer that is still unconfirmed after a day is sent again with the same ID.
 4. **Process & Store**: The iPhone transcribes audio with Apple Speech (`SFSpeechRecognizer`), expands macros, and appends the note to the daily `YYYY-MM-DD.md` file in iCloud Drive or your chosen folder.
-5. **Optional Direct Send (v1.1)**: After one-time iPhone setup, watch text can skip the phone and go to GitHub daily Markdown, an HTTPS webhook, or both. Phone/iCloud remains the default. Audio always uses the phone route. See [Direct Send](https://github.com/dfakkeldy/MacroMark/blob/nightly/docs/DIRECT_SEND.md).
+5. **Optional Direct Send (v1.1)**: After one-time iPhone setup, watch text can skip the phone and go to GitHub daily Markdown, an HTTPS webhook, or both. Phone/iCloud remains the default. Audio always uses the phone route. See [Direct Send](docs/DIRECT_SEND.md).
 6. **Review by Date**: Open the daily log in the app or through Shortcuts to inspect captures for any chosen day.
 
 ## Tips

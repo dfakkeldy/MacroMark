@@ -2,6 +2,13 @@
 
 Prepared 2026-11-15. This is a preparation record, not an Apple submission or release receipt.
 
+> **Git promotion update (2026-12-09):** PR [#153](https://github.com/dfakkeldy/MacroMark/pull/153)
+> merged to `nightly` (`649047c5`), followed by `weekly` promotion
+> ([#155](https://github.com/dfakkeldy/MacroMark/pull/155), `a2e5f98e`) and
+> `main` promotion ([#156](https://github.com/dfakkeldy/MacroMark/pull/156),
+> `3d562270`). Signed-device checks and App Store submission remain separate
+> owner steps; this does not claim 1.1 App Store availability.
+
 **Current M4 status:** fixture and framing corrections compile; iPhone 17e and
 iPhone 17 Pro Max and iPad Pro 13-inch M5 screenshot tests passed. All 15
 images were inspected. Interactive smoke ran on the 17e: normal unsigned
