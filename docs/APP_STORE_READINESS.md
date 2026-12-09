@@ -1,9 +1,12 @@
 # MacroMark App Store Readiness
 
-> v1.1 preparation, 2026-11-15: use [the current change and verification record](V1_1_SUBMISSION.md),
-> [Direct Send privacy worksheet](DIRECT_SEND_PRIVACY.md) and the updated
-> `fastlane/metadata/en-US/` copy. No upload or submission is authorized in this
-> preparation task. The 1.0 records and historical grants below do not change that scope.
+> v1.1 promotion, 2026-12-09: v1.1 git promotion completed through `weekly`
+> ([#155](https://github.com/dfakkeldy/MacroMark/pull/155), `a2e5f98e`) and
+> `main` ([#156](https://github.com/dfakkeldy/MacroMark/pull/156), `3d562270`).
+> App Store 1.0 remains the live release; signed-device checks and App Store
+> submission remain separate owner steps. Use [the current change and verification record](V1_1_SUBMISSION.md),
+> [Direct Send privacy worksheet](DIRECT_SEND_PRIVACY.md), and `fastlane/metadata/en-US/`.
+> The 1.0 records and historical grants below do not change that scope.
 
 
 > **Status as of 2026-10-24: released.** MacroMark 1.0 is live on the App Store
@@ -93,8 +96,8 @@ current shipping evidence; reproduce on the candidate before closing issues.
 
 ## Source and store inventory
 
-- App ID `6785081218`. Live version `1.0`; `main` and `weekly` carry
-  `MARKETING_VERSION = 1.0` and `nightly` carries `1.1`. Checked-in build
+- App ID `6785081218`. Live version `1.0`; `nightly`, `weekly` (#155) and
+  `main` (#156) carry `MARKETING_VERSION = 1.1`. Checked-in build
   counter `2` is not the uploaded build: Fastlane increments from TestFlight.
 - App targets: iOS/iPadOS 26.5 and watchOS 26.5; source Swift 6. Package platform
   declarations do not lower these targets. The last receipt used Xcode 26.6;
