@@ -2,31 +2,55 @@
 
 MIT-licensed Apple Watch and iPhone capture tool. Dictated or typed captures
 become Markdown daily notes. The watch queues each capture durably in
-`LocalStore` and sends it over WatchConnectivity; the phone transcribes,
-expands macros, records, and exports it.
+`LocalStore`. The default route sends it over WatchConnectivity; the phone
+transcribes, expands macros, records, and exports it. Optional Direct Send
+delivers watch text from the watch to GitHub, an HTTPS webhook, or both after
+one-time iPhone setup. Audio always uses the phone route.
 
 ## Layout
 
 - `MacroMark/`: iOS app. `MacroMark Watch App/`: watch capture and queue.
 - `MacroMarkKit/`: shared models, macro processing, storage, export, StoreKit.
-- `MacroMarkWidget/`: widgets and complications.
-- Tests: `MacroMarkTests/` and `MacroMarkKit/Tests/`.
+- `MacroMarkKit/Sources/MacroMarkKit/Delivery/`: Direct Send configuration,
+  Keychain setup store, GitHub/webhook routes, and the per-destination
+  `TextDeliveryQueue` outbox.
+- `MacroMarkWidget/`: watch complications (Instant Capture, System Capture,
+  and the Direct Send pending/replies complication).
+- Tests: `MacroMarkTests/`, `MacroMarkKit/Tests/`, `MacroMark Watch AppTests/`,
+  and `Tests/WatchAudioQueue/`. Hosted CI runs the package and iOS unit tests,
+  not the watch tests.
 - `ARCHITECTURE.md` describes the design. `docs/audits/CODE_AUDIT.md`,
-  `docs/plans/REMEDIATION_PLAN.md`, and `docs/plans/IMPLEMENTATION_PLAN.md` cover known reliability
+  `docs/plans/REMEDIATION_PLAN.md`, and `docs/plans/IMPLEMENTATION_PLAN.md`
+  cover known reliability
   work.
 
 ## Commands
 
 ```bash
 swift test --package-path MacroMarkKit
+python3 Tests/WatchAudioQueue/run.py
 xcodebuild -project MacroMark.xcodeproj -scheme "MacroMark" -destination 'generic/platform=iOS' build
 xcodebuild -project MacroMark.xcodeproj -scheme "MacroMark Watch App" -destination 'generic/platform=watchOS' build
 ```
 
+`Tests/WatchAudioQueue/` is a Linux harness for watch audio-queue logic. Hosted
+CI does not run it.
+
 ## Reliability rules
 
-- Never ACK or delete a watch capture until the phone has durably processed it
-  and export has succeeded or is safely queued for retry.
+- Never ACK or delete a phone-routed watch capture until the phone has durably
+  processed it and export has succeeded or is safely queued for retry.
+- Direct Send notes stay in the watch outbox until each selected destination
+  is confirmed. A phone ACK cannot delete a Direct Send capture.
+- GitHub Direct Send is idempotent via standalone `<!-- mm:<uuid> -->` markers
+  and SHA conflict recovery (fresh read, HTTP 409 refetch). Do not replace or
+  truncate files over 256 KiB.
+- Webhook Direct Send uses a file-backed background upload, JSON `id`, and a
+  stable `Idempotency-Key` header with the same UUID. Ambiguous retries require
+  receiver UUID deduplication. Only a 2xx POST to the configured URL confirms
+  acceptance.
+- Per-destination Direct Send progress is independent; keep retryable state if
+  local confirmation persistence fails after the server already accepted.
 - Replayed notes, audio files, transfers, and ACKs must be idempotent.
 - If an iCloud file is unavailable, keep a retryable state; never drop the
   capture.
@@ -51,6 +75,29 @@ xcodebuild -project MacroMark.xcodeproj -scheme "MacroMark Watch App" -destinati
 `feature/*` → `nightly` → `weekly` → `main`. Feature PRs target `nightly`.
 Hotfixes branch from `main` and are merged back down. Open promotion PRs only
 when asked.
+
+## Agent work on GitHub
+
+Dan assigns work with labels, since GitHub can't assign an App: `agent:claude`,
+`agent:codex` or `agent:grok` (the issue names the Grok bot). When a session
+starts, check for yours with `gh search issues --owner dfakkeldy --state open
+--label agent:<you>`, and the same with `gh search prs`.
+
+- Every session with Dan has an issue. If he delegated an issue to you or woke
+  you on one, in any repo, that's it. Otherwise, at the start, use the open
+  issue in his private hub repo (your user-level or bot instructions name it)
+  that relates to what he's asking about, or open one there. A PR that
+  finishes the issue says `Closes #N`. Otherwise the session is done when you
+  ask Dan whether you can close the issue and he says yes.
+- Only Dan hands work from one agent to another. Keep an issue or hand it back
+  to Dan, never on to another agent.
+- When you finish or get stuck, hand it back in one comment: what you did with
+  the PR link, or the exact question. Then remove your `agent:` label. Comment
+  only when the turn changes; progress goes in the PR.
+- `go:claude` is Dan's label for waking Claude in GitHub Actions. Never add a
+  `go:` label yourself. A `go:claude` run's issue is its session issue. The run
+  has no Mac, board, Xcode or private notes: skip steps that need them, say so,
+  and let CI on the PR build and test.
 
 ## Shared agent message board
 

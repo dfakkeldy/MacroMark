@@ -5,6 +5,8 @@
 > launch dates, zero-build counts, task/ASO counts or price declarations as
 > current facts. Use [readiness](APP_STORE_READINESS.md) and
 > [prepared store packet](APP_STORE_PACKET.md); account data stays private.
+> Status as of 2026-10-24: 1.0 is live on the App Store, free, released
+> 2026-10-23. The August 4 launch date and paid-tier pricing below are historical.
 
 > **Status:** ✅ APPLIED 2026-06-20; refreshed 2026-07-01. The project was created manually in the Kickstart app
 > (the MCP `create_project` endpoint was failing — 7/7 connection drops; all other write
@@ -80,10 +82,10 @@
 
 **pressKitDeveloperBio** _(DRAFT — outward-facing; confirm before publishing)_:
 
-> Dan Fakkeldy is a mail carrier from Canada who builds focused, privacy-respecting Apple
-> apps in public under the KinNoKi Labs name. MacroMark grew out of his own need to capture
-> fleeting thoughts mid-route without breaking stride — speak into the watch, lower the
-> wrist, and the note lands in his Markdown vault. Built for iOS 26 and watchOS 26, in
+> Dan Fakkeldy builds focused, privacy-respecting Apple apps in public under the KinNoKi
+> Labs name, from Cape Breton, Nova Scotia. MacroMark grew out of his own need to capture
+> fleeting thoughts without breaking stride — speak into the watch, lower the wrist, and
+> the note lands in his Markdown vault. Built for iOS 26 and watchOS 26, in
 > public from commit one.
 
 **pressKitMarkdown** (press release) _(DRAFT)_:
