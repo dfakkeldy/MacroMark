@@ -17,12 +17,15 @@ require_relative "lib/signing_profiles"
 #   bundle exec fastlane test           # Run unit + UI tests
 #   bundle exec fastlane release        # Full App Store release
 #   bundle exec fastlane screenshots    # Capture App Store screenshots
+#   bundle exec fastlane upload_screenshots # Upload screenshots only
+#   bundle exec fastlane screenshot_release # Capture + upload screenshots
 #   bundle exec fastlane refresh_meta   # Download metadata from App Store Connect
 #   bundle exec fastlane match_dev      # Refresh development certificates/profiles
 #   bundle exec fastlane match_appstore # Refresh distribution certificates/profiles
 # ───────────────────────────────────────────────────────────────────────────────
 
 default_platform(:ios)
+skip_docs
 
 # ---------------------------------------------------------------------------
 # Shared configuration
@@ -31,9 +34,9 @@ default_platform(:ios)
 APP_SCHEME            = "MacroMark"
 PROJECT_PATH          = "MacroMark.xcodeproj"
 APP_IDENTIFIER        = "com.danfakkeldy.macromark"
+TEAM_ID               = "8AXNA5B37R"
 WATCH_APP_IDENTIFIER  = "com.danfakkeldy.macromark.watchkitapp"
 WIDGET_IDENTIFIER     = "com.danfakkeldy.macromark.watchkitapp.MacroMarkWidget"
-TEAM_ID               = "8AXNA5B37R"
 SIGNING_IDENTIFIERS   = [
   APP_IDENTIFIER,
   WATCH_APP_IDENTIFIER,
@@ -199,7 +202,8 @@ platform :ios do
     run_tests(
       project: PROJECT_PATH,
       scheme: APP_SCHEME,
-      devices: ["iPhone 17 Pro Max"]
+      devices: ["iPhone 17 Pro Max"],
+      xcargs: "-parallel-testing-enabled NO"
     )
   end
 
@@ -377,19 +381,44 @@ platform :ios do
       scheme: APP_SCHEME,
       devices: [
         "iPhone 17 Pro Max",
-        "iPhone 16e"
+        "iPhone 17e",
+        "iPad Pro 13-inch (M5)"
       ],
       languages: ["en-US"],
-      include_original_screenshots: false,
+      launch_arguments: ["--screenshot-mode"],
+      xcargs: "-parallel-testing-enabled NO",
+      output_directory: "fastlane/screenshots",
+      only_testing: ["MacroMarkUITests/MacroMarkScreenshotUITests/testAppStoreScreenshots"],
       erase_simulator: true,
       localize_simulator: true,
       reinstall_app: true,
-      clear_previous_screenshots: true
+      clear_previous_screenshots: true,
+      override_status_bar: true,
+      skip_open_summary: true,
+      concurrent_simulators: false
     )
+  end
 
-    # Optionally download existing App Store metadata so screenshots
-    # are placed alongside the right locale folders.
-    # deliver(overwrite_screenshots: false, ignore_language_directory_validation: true)
+  desc "Upload generated screenshots without uploading metadata or a binary"
+  lane :upload_screenshots do
+    require_api_key!
+
+    upload_to_app_store(
+      api_key: @api_key,
+      app_identifier: APP_IDENTIFIER,
+      screenshots_path: "fastlane/screenshots",
+      skip_binary_upload: true,
+      skip_metadata: true,
+      overwrite_screenshots: true,
+      run_precheck_before_submit: false,
+      force: true
+    )
+  end
+
+  desc "Capture and upload App Store screenshots"
+  lane :screenshot_release do
+    screenshots
+    upload_screenshots
   end
 
   # ── Metadata ──────────────────────────────────────────────────────────────
@@ -397,12 +426,22 @@ platform :ios do
   lane :refresh_meta do
     require_api_key!
 
-    deliver(
-      api_key: @api_key,
-      overwrite_screenshots: false,
-      ignore_language_directory_validation: true,
-      force: true
-    )
+    Dir.chdir(File.expand_path("..", __dir__)) do
+      sh(
+        "bundle",
+        "exec",
+        "fastlane",
+        "deliver",
+        "download_metadata",
+        "--api_key_path",
+        "fastlane/api_key.json",
+        "--app_identifier",
+        APP_IDENTIFIER,
+        "--metadata_path",
+        "fastlane/metadata",
+        "--force"
+      )
+    end
   end
 
   desc "Upload App Store metadata without uploading a binary or screenshots"

@@ -3,6 +3,12 @@
 This directory contains the `fastlane` configuration for automating screenshots,
 metadata, and App Store Connect deployments for MacroMark.
 
+## v1.1 preparation
+
+Current copy is in `metadata/en-US/`; changes and local verification are in
+[the v1.1 record](../docs/V1_1_SUBMISSION.md). Screenshot capture is local only.
+Do not use upload, release, deliver or pilot commands for a preparation task.
+
 ## Setup
 
 Use Bundler from the repository root so CI and local lanes run the same Fastlane version:
@@ -19,10 +25,9 @@ Local App Store Connect access uses a git-ignored `fastlane/api_key.json`. CI ca
 ### 1. App Store Optimization Metadata
 
 You can manage App Store metadata locally in `fastlane/metadata/en-US/`.
-Kickstart/App Store Connect refresh on 2026-07-01 reports an ASO score of
-89/100, with one `en-US` localization and these current keywords:
-`notes, dictation, watch, obsidian, logseq, daily, journal, memo, transcribe,
-vault, shortcut, inbox, quick`.
+The v1.1 draft uses one `en-US` localization. Keywords include Markdown,
+GitHub and webhook alongside capture and daily-note terms. The checked-in
+files are preparation, not a readback of saved App Store Connect metadata.
 
 Upload metadata without a binary or screenshots with:
 
@@ -69,11 +74,11 @@ localization with the beta description, feedback email, marketing URL, and
 privacy-policy URL. Keep those values in `BETA_APP_LOCALIZED_INFO` in the
 `Fastfile`; App Store listing copy remains in `fastlane/metadata/en-US/`.
 
-The scheduled GitHub Actions release workflow on `main` ships only the
-`nightly` internal TestFlight train. Manual dispatch also exposes a `weekly`
-channel for external TestFlight. Weekly dispatch must run from the `main` or
-`weekly` controller; any other ref errors. It always builds the `weekly`
-branch payload. The `appstore` Fastlane path remains manual/local only.
+The scheduled GitHub Actions release workflow ships only the `nightly`
+internal TestFlight train. Manual dispatch also exposes a `weekly` channel for
+external TestFlight. Weekly dispatch must run from the `main` or `weekly`
+controller; any other ref errors. It always builds the `weekly` branch
+payload. The `appstore` Fastlane path remains manual/local only.
 
 CI expects App Store Connect API key credentials plus `MATCH_PASSWORD`,
 `MATCH_GIT_SSH_KEY`, and `MATCH_GIT_URL` to be present before uploading.
@@ -93,10 +98,6 @@ It does not revoke certificates or change app capabilities. The repair also
 forces a delivery through the usual tests and signing gates. Leave it false
 for normal runs.
 
-Dispatch `force=true` rebuilds unchanged inputs through those same gates.
-Unchanged platform/channel receipts otherwise skip the macOS delivery job.
-See [change-aware delivery](../.github/RELEASE_DELIVERY.md).
-
 Nightly internal TestFlight deliberately omits Fastlane's `groups` option.
 Fastlane treats any explicit group as a reason to submit the build for external
 Beta App Review, even when `distribute_external` is false. Eligible builds remain
@@ -110,13 +111,40 @@ comma-separated list, for example:
 TESTFLIGHT_EXTERNAL_GROUPS="External Testers"
 ```
 
+CI release lanes call `setup_ci` before `match` so signing keys are imported into
+a noninteractive temporary keychain. Without that, a headless runner can hang
+during archive signing while waiting for a keychain permission dialog.
+
 App Store submissions use manual release after approval by default. Set
 `APP_STORE_AUTOMATIC_RELEASE=true` only if approved builds should release
 automatically.
 
-### 4. Current Release Blockers
+### 4. Release evidence
 
-- Kickstart refresh on 2026-07-01 still reports zero processed TestFlight builds.
-- App Store distribution profiles must cover the iOS app, Watch app, and widget extension.
-- StoreKit annual/lifetime purchase and restore flows still need local verification.
-- Screenshots, privacy answers, Accessibility Nutrition Labels, and paired-device smoke testing remain pre-submission gates.
+Status as of 2026-10-24: MacroMark 1.0 is live on the App Store, released
+2026-10-23. The October 14 service check verified internal TestFlight
+`1.0 (83)`. Current evidence lives in
+[App Store readiness](../docs/APP_STORE_READINESS.md). The paragraphs below are
+the October 6 record; the paywall-bypass and paid-flow items were settled by the
+free launch.
+
+Re-checked: 2026-10-06. Scheduled run
+[37306349729](https://github.com/dfakkeldy/MacroMark/actions/runs/37306349729)
+uploaded/processed internal `1.0 (75)` from nightly `80455834`, with automation
+from main `59b96a15`. This does not prove external review, installation or
+App Store approval. Current nightly CI skipped app-hosted iOS tests; the
+active main ship workflow does not run them.
+
+Use [App Store readiness](../docs/APP_STORE_READINESS.md) and
+[the prepared packet](../docs/APP_STORE_PACKET.md). Paywall bypass, in-app
+privacy/Terms links, manifest coverage and paid-flow tests precede final
+screenshots and release. Metadata/screenshot upload lanes mutate ASC, and
+`appstore`/`release` upload and submit; no such lanes are authorized by a
+preparation-only request. Do not read/rotate credentials to audit readiness.
+
+## Change-aware workflow delivery
+
+The release workflows compare effective build inputs before allocating the
+macOS delivery job. Unchanged platform/channel receipts skip duplicate binaries;
+`force=true` deliberately rebuilds through the existing gates. See
+[delivery behavior and baseline recovery](../.github/RELEASE_DELIVERY.md).
