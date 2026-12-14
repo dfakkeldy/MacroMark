@@ -127,16 +127,16 @@ struct TimelineNoteRow: View {
         VStack(alignment: .leading, spacing: 13) {
             sideBySideOrStacked(spacing: 8) {
                 if note.transcriptionPartial {
-                    Label("Incomplete", systemImage: "exclamationmark.triangle")
+                    iconAndWords("Incomplete", systemImage: "exclamationmark.triangle")
                         .font(.title2.bold())
                     Spacer(minLength: 0)
-                    Label(note.exportStatus.displayName, systemImage: note.exportStatus.systemImage)
+                    iconAndWords(note.exportStatus.displayName, systemImage: note.exportStatus.systemImage)
                         .font(.subheadline.bold())
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .background(TimelinePalette.stuckPill, in: .rect(cornerRadius: 18))
                 } else {
-                    Label(note.exportStatus.displayName, systemImage: note.exportStatus.systemImage)
+                    iconAndWords(note.exportStatus.displayName, systemImage: note.exportStatus.systemImage)
                         .font(.title2.bold())
                 }
             }
@@ -169,6 +169,14 @@ struct TimelineNoteRow: View {
             .tracking(-0.5)
             .lineSpacing(3)
             .lineLimit(dynamicTypeSize.isAccessibilitySize ? 6 : 3)
+    }
+
+    /// `Label` inside a `List` reserves a wide icon column, which cut the words short.
+    private func iconAndWords(_ words: String, systemImage: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: systemImage)
+            Text(words)
+        }
     }
 
     private var chevron: some View {
@@ -208,7 +216,7 @@ struct TimelineFilterBar: View {
             .background(alignment: .bottom) {
                 palette.rail.frame(height: 1)
             }
-            Grid(horizontalSpacing: 8, verticalSpacing: 4) {
+            Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 4) {
                 GridRow {
                     button(for: .all)
                     button(for: .exported)
@@ -222,7 +230,7 @@ struct TimelineFilterBar: View {
                 ForEach(InboxStatusFilter.allCases) { button(for: $0) }
             }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Status")
     }

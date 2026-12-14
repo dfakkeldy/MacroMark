@@ -193,6 +193,7 @@ struct InboxView: View {
                     displayedComponents: .date
                 )
                 .accessibilityIdentifier("inbox.datePicker")
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
                 .background(palette.card, in: .rect(cornerRadius: 17))
