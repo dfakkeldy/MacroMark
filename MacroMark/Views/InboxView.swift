@@ -118,6 +118,9 @@ struct InboxView: View {
                 FutureNoteComposerView(selectedDate: request.date, mode: request.mode)
             }
         }
+        // The two looks use different title sizes. Without a fresh stack the
+        // large title stays collapsed after switching back.
+        .id(midnightTimelineEnabled)
     }
 
     private var classicList: some View {

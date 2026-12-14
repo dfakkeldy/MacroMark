@@ -128,23 +128,24 @@ struct TimelineNoteRow: View {
 
     private var stuckCard: some View {
         VStack(alignment: .leading, spacing: 13) {
-            sideBySideOrStacked(spacing: 8) {
-                if note.transcriptionPartial {
-                    iconAndWords("Incomplete", systemImage: "exclamationmark.triangle")
-                        .font(.title2.bold())
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                    Spacer(minLength: 0)
-                        .layoutPriority(-1)
-                    iconAndWords(note.exportStatus.displayName, systemImage: note.exportStatus.systemImage)
-                        .font(.subheadline.bold())
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(TimelinePalette.stuckPill, in: .rect(cornerRadius: 18))
-                } else {
-                    iconAndWords(note.exportStatus.displayName, systemImage: note.exportStatus.systemImage)
-                        .font(.title2.bold())
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            if note.transcriptionPartial {
+                // Fixed sizes make the side-by-side version report its true
+                // width, so a long state moves below instead of being cut short.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 0) {
+                        stuckHeading("Incomplete", systemImage: "exclamationmark.triangle")
+                            .fixedSize()
+                        Spacer(minLength: 8)
+                        statePill
+                            .fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        stuckHeading("Incomplete", systemImage: "exclamationmark.triangle")
+                        statePill
+                    }
                 }
+            } else {
+                stuckHeading(note.exportStatus.displayName, systemImage: note.exportStatus.systemImage)
             }
 
             HStack(spacing: 6) {
@@ -163,6 +164,20 @@ struct TimelineNoteRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(TimelinePalette.stuckCard, in: .rect(cornerRadius: 21))
         .padding(.vertical, 4)
+    }
+
+    private func stuckHeading(_ words: String, systemImage: String) -> some View {
+        iconAndWords(words, systemImage: systemImage)
+            .font(.title2.bold())
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+    }
+
+    private var statePill: some View {
+        iconAndWords(note.exportStatus.displayName, systemImage: note.exportStatus.systemImage)
+            .font(.subheadline.bold())
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(TimelinePalette.stuckPill, in: .rect(cornerRadius: 18))
     }
 
     // MARK: Pieces
