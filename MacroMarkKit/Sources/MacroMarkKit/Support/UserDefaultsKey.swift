@@ -15,6 +15,7 @@ public enum UserDefaultsKey: String {
     case customSaveBookmark = "customSaveBookmark"
     case autoExportEnabled = "autoExportEnabled"
     case defaultExportTarget = "defaultExportTarget"
+    case midnightTimelineEnabled = "midnightTimelineEnabled"
 
     // iOS-side cache.
     case cachedDailyLog = "cachedDailyLog"

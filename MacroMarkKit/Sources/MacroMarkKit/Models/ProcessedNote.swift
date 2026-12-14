@@ -19,6 +19,12 @@ public final class ProcessedNote {
         set { exportStatusRaw = newValue.rawValue }
     }
 
+    /// Dictation may be missing words, or the export hit trouble. Plain waiting
+    /// states (pending, processing, saved in inbox) are not stuck.
+    public var isStuck: Bool {
+        transcriptionPartial || exportStatus.needsAttention
+    }
+
     public init(
         text: String,
         sourceID: UUID? = nil,

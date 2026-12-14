@@ -54,6 +54,22 @@ struct MacroMarkTests {
     }
 
     @Test
+    func timelineRowReadsOutTextDateAndEveryState() {
+        let day = Date(timeIntervalSince1970: 1_780_000_000)
+        let date = day.formatted(date: .abbreviated, time: .shortened)
+
+        for status in ExportStatus.allCases {
+            let complete = ProcessedNote(text: "## Idea", createdAt: day, exportStatus: status)
+            let partial = ProcessedNote(
+                text: "## Idea", createdAt: day, transcriptionPartial: true, exportStatus: status
+            )
+
+            #expect(TimelineNoteRow.accessibilityLabel(for: complete) == "## Idea, \(date), \(status.displayName)")
+            #expect(TimelineNoteRow.accessibilityLabel(for: partial) == "## Idea, \(date), Incomplete, \(status.displayName)")
+        }
+    }
+
+    @Test
     func processedNoteIDStoreKeepsRecentIDsAndRefreshesDuplicates() throws {
         let first = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000001"))
         let second = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000002"))

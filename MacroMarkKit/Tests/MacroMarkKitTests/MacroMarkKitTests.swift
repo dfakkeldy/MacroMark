@@ -592,4 +592,17 @@ struct ExportStatusTests {
         #expect(note.exportStatus.needsAttention)
         #expect(note.exportStatusMessage == "Waiting for iCloud.")
     }
+
+    @Test
+    func onlyIncompleteOrTroubledNotesAreStuck() async throws {
+        let stuckWhenComplete: Set<ExportStatus> = [.deferred, .failed]
+
+        for status in ExportStatus.allCases {
+            let complete = ProcessedNote(text: "note", exportStatus: status)
+            let partial = ProcessedNote(text: "note", transcriptionPartial: true, exportStatus: status)
+
+            #expect(complete.isStuck == stuckWhenComplete.contains(status))
+            #expect(partial.isStuck)
+        }
+    }
 }
