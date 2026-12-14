@@ -27,6 +27,7 @@ enum ScreenshotMode {
         defaults.set("audio", forKey: UserDefaultsKey.captureMode.rawValue)
         defaults.set(ExportTarget.iCloud.rawValue, forKey: UserDefaultsKey.defaultExportTarget.rawValue)
         defaults.set(false, forKey: UserDefaultsKey.autoExportEnabled.rawValue)
+        defaults.removeObject(forKey: UserDefaultsKey.midnightTimelineEnabled.rawValue)
         defaults.removeObject(forKey: UserDefaultsKey.customSaveBookmark.rawValue)
         defaults.removeObject(forKey: UserDefaultsKey.pendingProcessing.rawValue)
         defaults.removeObject(forKey: UserDefaultsKey.pendingAudioIn.rawValue)

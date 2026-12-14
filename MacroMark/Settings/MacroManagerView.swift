@@ -12,6 +12,7 @@ struct MacroManagerView: View {
     @AppStorage(UserDefaultsKey.customSaveBookmark.rawValue) private var customSaveBookmark: Data?
     @AppStorage(UserDefaultsKey.defaultExportTarget.rawValue) private var defaultExportTarget: ExportTarget = .iCloud
     @AppStorage(UserDefaultsKey.autoExportEnabled.rawValue) private var autoExportEnabled: Bool = false
+    @AppStorage(UserDefaultsKey.midnightTimelineEnabled.rawValue) private var midnightTimelineEnabled = false
     @State private var isShowingAddSheet = false
     @State private var showingFolderPicker = false
     @State private var editingMacro: Macro?
@@ -58,6 +59,11 @@ struct MacroManagerView: View {
                     .onChange(of: captureMode) { _, newValue in
                         WatchConnectivityProvider.shared.updateSettings(captureMode: newValue)
                     }
+                    Toggle(isOn: $midnightTimelineEnabled) {
+                        Text("Midnight Timeline")
+                        Text("Try a new look for the Inbox. Turn it off to go back.")
+                    }
+                    .accessibilityIdentifier("settings.midnightTimeline")
                 }
 
                 // MARK: Storage Location
