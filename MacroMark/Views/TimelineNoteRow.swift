@@ -132,6 +132,7 @@ struct TimelineNoteRow: View {
                 if note.transcriptionPartial {
                     iconAndWords("Incomplete", systemImage: "exclamationmark.triangle")
                         .font(.title2.bold())
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                     Spacer(minLength: 0)
                         .layoutPriority(-1)
                     iconAndWords(note.exportStatus.displayName, systemImage: note.exportStatus.systemImage)
@@ -142,6 +143,7 @@ struct TimelineNoteRow: View {
                 } else {
                     iconAndWords(note.exportStatus.displayName, systemImage: note.exportStatus.systemImage)
                         .font(.title2.bold())
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 }
             }
 
@@ -245,10 +247,16 @@ struct TimelineFilterBar: View {
         return Button {
             selection = filter
         } label: {
+            // Always take up the bold width, so choosing a filter can't shift the row.
             Text(filter.rawValue)
+                .bold()
+                .hidden()
+                .overlay {
+                    Text(filter.rawValue)
+                        .bold(isSelected)
+                        .foregroundStyle(isSelected ? palette.selectedFilter : .primary)
+                }
                 .font(.footnote)
-                .bold(isSelected)
-                .foregroundStyle(isSelected ? palette.selectedFilter : .primary)
                 .padding(.horizontal, 8)
                 .frame(minWidth: 44, minHeight: 44)
                 .overlay(alignment: .bottom) {
