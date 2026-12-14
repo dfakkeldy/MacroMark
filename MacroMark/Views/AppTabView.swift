@@ -13,18 +13,27 @@ struct AppTabView: View {
         TabView(selection: $navigation.selectedTab) {
             Tab("Inbox", systemImage: "tray.fill", value: .inbox) {
                 InboxView()
-                    .tint(nil)
+                    .tint(contentTint)
                     .accessibilityIdentifier("inbox.screen")
             }
 
             Tab("Macros", systemImage: "text.quote", value: .macros) {
                 MacroManagerView()
-                    .tint(nil)
+                    .tint(contentTint)
                     .accessibilityIdentifier("macros.screen")
             }
         }
-        // Colours the tab bar only; each tab's own content keeps its usual tint.
-        .tint(midnightTimelineEnabled ? TimelinePalette(colorScheme: colorScheme).tabTint : nil)
+        .tint(tabTint)
+    }
+
+    private var tabTint: Color? {
+        midnightTimelineEnabled ? TimelinePalette(colorScheme: colorScheme).tabTint : nil
+    }
+
+    /// The timeline colours the tab bar only. A nil tint would inherit it, so
+    /// put the standard blue back for the screens inside each tab.
+    private var contentTint: Color? {
+        tabTint == nil ? nil : .blue
     }
 }
 

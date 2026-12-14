@@ -193,6 +193,7 @@ struct InboxView: View {
                     displayedComponents: .date
                 )
                 .accessibilityIdentifier("inbox.datePicker")
+                .tint(palette.tabTint)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
@@ -224,6 +225,7 @@ struct InboxView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .scrollEdgeEffectStyle(.hard, for: .top)
         .background(palette.background)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

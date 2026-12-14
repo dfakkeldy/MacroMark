@@ -7,6 +7,7 @@ struct TimelinePalette {
     let background: Color
     let card: Color
     let rail: Color
+    let secondaryInk: Color
     /// Exported state and the chosen filter.
     let exported: Color
     let selectedFilter: Color
@@ -27,6 +28,7 @@ struct TimelinePalette {
             background = Color(red: 0.063, green: 0.078, blue: 0.11)
             card = Color(red: 0.114, green: 0.141, blue: 0.188)
             rail = Color(red: 0.263, green: 0.325, blue: 0.392)
+            secondaryInk = Color(red: 0.729, green: 0.765, blue: 0.824)
             exported = Self.mint
             selectedFilter = Self.mint
             tabTint = Self.mint
@@ -35,6 +37,7 @@ struct TimelinePalette {
             background = Color(uiColor: .systemGroupedBackground)
             card = Color(uiColor: .secondarySystemGroupedBackground)
             rail = Color(uiColor: .systemGray3)
+            secondaryInk = .secondary
             // System green is too faint for small text on this background.
             exported = Color(red: 0.11, green: 0.44, blue: 0.2)
             selectedFilter = .accentColor
@@ -90,7 +93,7 @@ struct TimelineNoteRow: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Image(systemName: isExported ? "checkmark.circle" : note.exportStatus.systemImage)
                     .font(.system(size: nodeSize))
-                    .foregroundStyle(isExported ? palette.exported : .secondary)
+                    .foregroundStyle(isExported ? palette.exported : palette.secondaryInk)
                     .frame(width: railWidth)
                     .padding(.vertical, 2)
                     .background(palette.background)
@@ -98,10 +101,10 @@ struct TimelineNoteRow: View {
                 VStack(alignment: .leading, spacing: 8) {
                     sideBySideOrStacked(spacing: 12) {
                         Text(dateText)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(palette.secondaryInk)
                         Text(note.exportStatus.displayName)
                             .bold()
-                            .foregroundStyle(isExported ? palette.exported : .secondary)
+                            .foregroundStyle(isExported ? palette.exported : palette.secondaryInk)
                     }
                     .font(.footnote)
 
@@ -130,6 +133,7 @@ struct TimelineNoteRow: View {
                     iconAndWords("Incomplete", systemImage: "exclamationmark.triangle")
                         .font(.title2.bold())
                     Spacer(minLength: 0)
+                        .layoutPriority(-1)
                     iconAndWords(note.exportStatus.displayName, systemImage: note.exportStatus.systemImage)
                         .font(.subheadline.bold())
                         .padding(.horizontal, 10)
